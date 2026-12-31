@@ -8,11 +8,15 @@ services:
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
+      # Pooled Neon endpoint (-pooler) for HikariCP app traffic
       - key: SPRING_DATASOURCE_URL
         sync: false
       - key: SPRING_DATASOURCE_USERNAME
         sync: false
       - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      # Direct/unpooled Neon endpoint (no -pooler) for Flyway migrations
+      - key: SPRING_FLYWAY_URL
         sync: false
       - key: ORBIT_JWT_SECRET
         generateValue: true
@@ -24,4 +28,3 @@ services:
         value: /tmp/orbit-storage
       - key: ORBIT_AI_ENABLED
         value: "false"
-

@@ -7,14 +7,20 @@ spring:
     hikari:
       maximum-pool-size: 10
       minimum-idle: 2
+      connection-timeout: 30000
+  flyway:
+    # Best practice on Neon: run schema migrations over the DIRECT (unpooled) connection.
+    # Falls back to SPRING_DATASOURCE_* if SPRING_FLYWAY_URL is not separately provided.
+    url: ${SPRING_FLYWAY_URL:${SPRING_DATASOURCE_URL}}
+    user: ${SPRING_FLYWAY_USERNAME:${SPRING_DATASOURCE_USERNAME}}
+    password: ${SPRING_FLYWAY_PASSWORD:${SPRING_DATASOURCE_PASSWORD}}
 
 orbit:
   cookie:
-    secure: true
+    secure: ${ORBIT_COOKIE_SECURE:true}
     same-site: ${ORBIT_COOKIE_SAME_SITE:None}
 
 logging:
   level:
     root: INFO
     com.orbit: INFO
-
