@@ -1,0 +1,9 @@
+target/
+.mvn/
+mvnw.cmd
+.git/
+.gitignore
+.env
+.env.*
+*.log
+.orbit-storage/
