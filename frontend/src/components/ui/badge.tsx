@@ -3,15 +3,15 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const badgeVariants = cva(
-  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors',
+  'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold tracking-tight transition-all',
   {
     variants: {
       variant: {
-        default: 'bg-primary/10 text-primary',
-        muted: 'bg-surface-muted text-muted-foreground',
-        success: 'bg-success/10 text-success',
-        warning: 'bg-warning/10 text-warning',
-        danger: 'bg-danger/10 text-danger',
+        default: 'bg-primary/12 text-primary border border-primary/25',
+        muted: 'neu-inset text-muted-foreground',
+        success: 'neu-green-tint',
+        warning: 'bg-danger/10 text-danger border border-danger/25',
+        danger: 'bg-danger/10 text-danger border border-danger/25',
       },
     },
     defaultVariants: {
@@ -27,4 +27,3 @@ export interface BadgeProps
 export function Badge({ className, variant, ...props }: BadgeProps) {
   return <span className={cn(badgeVariants({ variant }), className)} {...props} />
 }
-

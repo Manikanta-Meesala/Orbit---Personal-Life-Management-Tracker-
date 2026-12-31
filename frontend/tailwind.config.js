@@ -29,8 +29,8 @@ export default {
         danger: 'hsl(var(--danger))',
       },
       borderRadius: {
-        card: '12px',
-        control: '8px',
+        card: '20px',
+        control: '9999px',
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
@@ -39,4 +39,3 @@ export default {
   },
   plugins: [],
 }
-

@@ -111,13 +111,15 @@ export function AnalyticsPage() {
             {report.fromDate} → {report.toDate} · Real database metrics only (zero fabricated data)
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant={mode === 'weekly' ? 'default' : 'outline'} onClick={() => setMode('weekly')}>
-            Weekly
-          </Button>
-          <Button size="sm" variant={mode === 'monthly' ? 'default' : 'outline'} onClick={() => setMode('monthly')}>
-            Monthly
-          </Button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="neu-inset inline-flex rounded-full p-1 gap-1">
+            <Button size="sm" variant={mode === 'weekly' ? 'outline' : 'ghost'} onClick={() => setMode('weekly')}>
+              Weekly
+            </Button>
+            <Button size="sm" variant={mode === 'monthly' ? 'outline' : 'ghost'} onClick={() => setMode('monthly')}>
+              Monthly
+            </Button>
+          </div>
           <Button size="sm" variant="outline" onClick={() => void downloadCsv()}>
             <Download className="h-3.5 w-3.5" />
             Export CSV

@@ -8,10 +8,11 @@ import { Button } from '@/components/ui/button'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTheme } from '@/contexts/ThemeContext'
 import { ActiveTimerBar } from '@/features/timer/ActiveTimerBar'
+import { apiRequest } from '@/lib/api-client'
 import { cn } from '@/lib/utils'
 
 export function AppShell() {
-  const { user, logout } = useAuth()
+  const { user, logout, refreshProfile } = useAuth()
   const { resolvedTheme, setThemeMode } = useTheme()
   const [moreOpen, setMoreOpen] = useState(false)
   const location = useLocation()
@@ -36,19 +37,36 @@ export function AppShell() {
     i.to === '/' ? location.pathname === '/' : location.pathname.startsWith(i.to),
   )
 
-  const toggleQuickTheme = () => {
-    setThemeMode(resolvedTheme === 'dark' ? 'LIGHT' : 'DARK')
+  const toggleQuickTheme = async () => {
+    const nextMode = resolvedTheme === 'dark' ? 'LIGHT' : 'DARK'
+    // Apply immediately in UI + localStorage
+    setThemeMode(nextMode)
+    // Persist to PostgreSQL so page reloads never revert your choice
+    if (user?.preferences) {
+      try {
+        await apiRequest('/users/preferences', {
+          method: 'PUT',
+          body: {
+            ...user.preferences,
+            themeMode: nextMode,
+          },
+        })
+        await refreshProfile()
+      } catch {
+        // Keep local theme applied even if offline
+      }
+    }
   }
 
   return (
     <div className="min-h-screen bg-background text-foreground flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:fixed lg:inset-y-0 border-r border-border bg-surface">
-        <div className="flex h-14 items-center justify-between px-4 border-b border-border">
+      {/* Desktop Tactile Sidebar */}
+      <aside className="neu-sidebar hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 z-20">
+        <div className="flex h-16 items-center justify-between px-5">
           <OrbitLogo />
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5" aria-label="Primary navigation">
+        <nav className="flex-1 overflow-y-auto px-3.5 py-2 space-y-1.5" aria-label="Primary navigation">
           {visibleItems.map((item) => {
             const Icon = item.icon
             return (
@@ -58,10 +76,10 @@ export function AppShell() {
                 end={item.to === '/'}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center gap-2.5 rounded-control px-3 py-2 text-sm font-medium transition-colors',
+                    'flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition-all duration-150',
                     isActive
-                      ? 'bg-primary/10 text-primary'
-                      : 'text-muted-foreground hover:bg-surface-muted hover:text-foreground',
+                      ? 'neu-raised text-primary font-semibold'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-surface-muted/50',
                   )
                 }
               >
@@ -72,28 +90,28 @@ export function AppShell() {
           })}
         </nav>
 
-        <div className="border-t border-border p-3 space-y-2">
-          <div className="flex items-center justify-between px-2">
+        <div className="p-4 space-y-3">
+          <div className="flex items-center justify-between px-1">
             <SyncStatusBadge />
             <Button
-              variant="ghost"
+              variant="outline"
               size="icon"
-              className="h-7 w-7"
+              className="h-8 w-8"
               onClick={toggleQuickTheme}
               aria-label="Toggle theme"
             >
               {resolvedTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
           </div>
-          <div className="flex items-center justify-between rounded-control bg-surface-muted px-2.5 py-2">
-            <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-foreground">{user?.fullName}</p>
+          <div className="neu-inset flex items-center justify-between rounded-[18px] px-3.5 py-2.5">
+            <div className="min-w-0 pr-2">
+              <p className="truncate text-xs font-semibold text-foreground">{user?.fullName}</p>
               <p className="truncate text-[11px] text-muted-foreground">{user?.email}</p>
             </div>
             <Button
-              variant="ghost"
+              variant="outline"
               size="icon"
-              className="h-7 w-7 shrink-0 text-muted-foreground hover:text-danger"
+              className="h-8 w-8 shrink-0 text-muted-foreground hover:text-danger"
               onClick={() => void logout()}
               aria-label="Sign out"
             >
@@ -104,48 +122,50 @@ export function AppShell() {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-60">
-        {/* Top Bar (Mobile + Compact Desktop header) */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-border bg-surface/90 backdrop-blur px-4 lg:px-6">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="lg:hidden">
-              <OrbitLogo />
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
+        {/* Top Bar */}
+        <header className="sticky top-0 z-10 flex h-16 items-center justify-between px-4 lg:px-8 pt-2">
+          <div className="neu-card flex w-full items-center justify-between rounded-full px-5 py-2.5">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="lg:hidden">
+                <OrbitLogo />
+              </div>
+              <h1 className="hidden lg:block text-sm font-semibold tracking-tight text-foreground truncate">
+                {currentItem?.label ?? 'ORBIT'}
+              </h1>
             </div>
-            <h1 className="hidden lg:block text-sm font-semibold text-foreground truncate">
-              {currentItem?.label ?? 'ORBIT'}
-            </h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <ActiveTimerBar />
-            <div className="lg:hidden">
-              <SyncStatusBadge />
+            <div className="flex items-center gap-2.5">
+              <ActiveTimerBar />
+              <div className="lg:hidden">
+                <SyncStatusBadge />
+              </div>
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-8 w-8 lg:hidden"
+                onClick={toggleQuickTheme}
+                aria-label="Toggle theme"
+              >
+                {resolvedTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </Button>
+              <span className="hidden sm:inline-block neu-inset rounded-full px-3 py-1 text-[11px] font-medium text-muted-foreground tabular-nums">
+                {user?.preferences?.timezone ?? 'Asia/Kolkata'}
+              </span>
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 lg:hidden"
-              onClick={toggleQuickTheme}
-              aria-label="Toggle theme"
-            >
-              {resolvedTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </Button>
-            <span className="hidden sm:inline-block text-xs text-muted-foreground tabular-nums">
-              {user?.preferences?.timezone ?? 'Asia/Kolkata'}
-            </span>
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-5 pb-24 lg:px-8 lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 px-4 py-6 pb-28 lg:px-8 lg:py-7 lg:pb-10 max-w-7xl w-full mx-auto">
           <Outlet />
         </main>
       </div>
 
       {/* Mobile Bottom Navigation */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-border bg-surface/95 backdrop-blur safe-bottom"
+        className="lg:hidden fixed bottom-3 inset-x-3 z-30 neu-float rounded-full safe-bottom"
         aria-label="Mobile navigation"
       >
-        <div className="grid grid-cols-5 h-16">
+        <div className="grid grid-cols-5 h-16 px-2">
           {mobilePrimary.slice(0, 4).map((item) => {
             const Icon = item.icon
             return (
@@ -155,13 +175,13 @@ export function AppShell() {
                 end={item.to === '/'}
                 className={({ isActive }) =>
                   cn(
-                    'flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors',
-                    isActive ? 'text-primary' : 'text-muted-foreground',
+                    'flex flex-col items-center justify-center gap-1 rounded-full my-1.5 text-[10px] font-semibold transition-all',
+                    isActive ? 'neu-inset text-primary' : 'text-muted-foreground',
                   )
                 }
               >
-                <Icon className="h-5 w-5" />
-                <span className="truncate max-w-[64px]">
+                <Icon className="h-4 w-4" />
+                <span className="truncate max-w-[58px]">
                   {item.label.replace('My ', '')}
                 </span>
               </NavLink>
@@ -170,9 +190,9 @@ export function AppShell() {
           <button
             type="button"
             onClick={() => setMoreOpen(true)}
-            className="flex flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground"
+            className="flex flex-col items-center justify-center gap-1 text-[10px] font-semibold text-muted-foreground"
           >
-            <Menu className="h-5 w-5" />
+            <Menu className="h-4 w-4" />
             <span>More</span>
           </button>
         </div>
@@ -180,15 +200,15 @@ export function AppShell() {
 
       {/* Mobile More Drawer */}
       {moreOpen && (
-        <div className="lg:hidden fixed inset-0 z-40 flex flex-col justify-end bg-black/50 backdrop-blur-[1px]">
-          <div className="rounded-t-2xl border-t border-border bg-surface p-4 max-h-[75vh] overflow-y-auto safe-bottom">
-            <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
+        <div className="lg:hidden fixed inset-0 z-40 flex flex-col justify-end bg-slate-900/25 backdrop-blur-[3px]">
+          <div className="neu-float rounded-t-[28px] p-5 max-h-[75vh] overflow-y-auto safe-bottom">
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-border/60">
               <span className="text-sm font-semibold">All Modules</span>
-              <Button variant="ghost" size="icon" onClick={() => setMoreOpen(false)} aria-label="Close menu">
+              <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setMoreOpen(false)} aria-label="Close menu">
                 <X className="h-4 w-4" />
               </Button>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-3">
               {visibleItems.map((item) => {
                 const Icon = item.icon
                 return (
@@ -199,8 +219,8 @@ export function AppShell() {
                     onClick={() => setMoreOpen(false)}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center gap-2.5 rounded-control border border-border px-3 py-2.5 text-sm font-medium',
-                        isActive ? 'bg-primary/10 text-primary border-primary/30' : 'text-foreground',
+                        'flex items-center gap-2.5 rounded-full px-4 py-3 text-xs font-semibold transition-all',
+                        isActive ? 'neu-inset text-primary' : 'neu-raised text-foreground',
                       )
                     }
                   >
@@ -210,9 +230,9 @@ export function AppShell() {
                 )
               })}
             </div>
-            <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
+            <div className="mt-5 pt-3 border-t border-border/60 flex items-center justify-between">
               <div className="min-w-0">
-                <p className="truncate text-xs font-medium">{user?.fullName}</p>
+                <p className="truncate text-xs font-semibold">{user?.fullName}</p>
                 <p className="truncate text-[11px] text-muted-foreground">{user?.email}</p>
               </div>
               <Button variant="outline" size="sm" onClick={() => void logout()}>
@@ -226,4 +246,3 @@ export function AppShell() {
     </div>
   )
 }
-

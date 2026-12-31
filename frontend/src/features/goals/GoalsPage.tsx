@@ -219,9 +219,9 @@ export function GoalsPage() {
                       <span className="text-muted-foreground">Progress</span>
                       <span className="font-semibold">{goal.progressPercent}%</span>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-surface-muted overflow-hidden">
+                    <div className="neu-inset h-2.5 w-full rounded-full overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-primary transition-all"
+                        className="h-full rounded-full bg-success transition-all"
                         style={{ width: `${goal.progressPercent}%` }}
                       />
                     </div>

@@ -6,19 +6,21 @@ import { cn } from '@/lib/utils'
 export function OrbitLogo({ className }: { className?: string }) {
   return (
     <div className={cn('flex items-center gap-2.5 select-none', className)}>
-      <img src="/icons/orbit.svg" alt="ORBIT logo" className="h-7 w-7 rounded-lg" />
-      <span className="text-base font-semibold tracking-tight text-foreground">ORBIT</span>
+      <div className="neu-raised rounded-2xl p-1">
+        <img src="/icons/orbit.svg" alt="ORBIT logo" className="h-7 w-7 rounded-xl" />
+      </div>
+      <span className="text-base font-bold tracking-tight text-foreground">ORBIT</span>
     </div>
   )
 }
 
 export function LoadingSkeleton({ rows = 3 }: { rows?: number }) {
   return (
-    <div className="space-y-3" role="status" aria-label="Loading">
+    <div className="space-y-4" role="status" aria-label="Loading">
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className="h-16 w-full animate-pulse rounded-card border border-border bg-surface-muted"
+          className="neu-inset h-20 w-full animate-pulse rounded-card"
         />
       ))}
     </div>
@@ -39,14 +41,14 @@ export function EmptyState({
   onAction?: () => void
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-border bg-surface px-6 py-10 text-center">
-      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-surface-muted text-muted-foreground">
+    <div className="neu-inset flex flex-col items-center justify-center rounded-card px-6 py-10 text-center">
+      <div className="neu-raised mb-4 flex h-12 w-12 items-center justify-center rounded-full text-primary">
         <Icon className="h-5 w-5" />
       </div>
       <h4 className="text-sm font-semibold text-foreground">{title}</h4>
       <p className="mt-1 max-w-sm text-xs text-muted-foreground">{description}</p>
       {actionLabel && onAction && (
-        <Button size="sm" variant="outline" className="mt-4" onClick={onAction}>
+        <Button size="sm" variant="outline" className="mt-5" onClick={onAction}>
           {actionLabel}
         </Button>
       )}
@@ -62,12 +64,14 @@ export function ErrorState({
   onRetry?: () => void
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-card border border-danger/30 bg-danger/5 px-6 py-8 text-center">
-      <AlertCircle className="mb-2 h-5 w-5 text-danger" />
-      <p className="text-sm font-medium text-foreground">Something went wrong</p>
+    <div className="neu-card flex flex-col items-center justify-center rounded-card px-6 py-8 text-center">
+      <div className="neu-raised mb-3 flex h-11 w-11 items-center justify-center rounded-full text-danger">
+        <AlertCircle className="h-5 w-5" />
+      </div>
+      <p className="text-sm font-semibold text-foreground">Something went wrong</p>
       <p className="mt-1 text-xs text-muted-foreground">{message}</p>
       {onRetry && (
-        <Button size="sm" variant="outline" className="mt-4" onClick={onRetry}>
+        <Button size="sm" variant="outline" className="mt-5" onClick={onRetry}>
           <RefreshCw className="h-3.5 w-3.5" />
           Retry
         </Button>
@@ -75,4 +79,3 @@ export function ErrorState({
     </div>
   )
 }
-

@@ -30,7 +30,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       const next =
         themeMode === 'SYSTEM' ? resolveSystemTheme() : themeMode === 'DARK' ? 'dark' : 'light'
       setResolvedTheme(next)
-      document.documentElement.classList.toggle('dark', next === 'dark')
+      const root = document.documentElement
+      root.classList.toggle('dark', next === 'dark')
+      root.style.colorScheme = next
     }
     apply()
 
@@ -44,6 +46,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const setThemeMode = (mode: ThemeMode) => {
     setThemeModeState(mode)
     localStorage.setItem(STORAGE_KEY, mode)
+    const next = mode === 'SYSTEM' ? resolveSystemTheme() : mode === 'DARK' ? 'dark' : 'light'
+    setResolvedTheme(next)
+    document.documentElement.classList.toggle('dark', next === 'dark')
+    document.documentElement.style.colorScheme = next
   }
 
   return (
@@ -58,4 +64,3 @@ export function useTheme() {
   if (!ctx) throw new Error('useTheme must be used within ThemeProvider')
   return ctx
 }
-

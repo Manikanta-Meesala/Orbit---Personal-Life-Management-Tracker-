@@ -80,7 +80,7 @@ export function DashboardPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="rounded-control border border-border bg-surface px-3 py-1.5 text-right">
+          <div className="neu-inset rounded-full px-4 py-2 text-right">
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{timezone}</p>
             <p className="text-sm font-semibold tabular-nums text-foreground">{nowClock}</p>
           </div>
@@ -97,7 +97,7 @@ export function DashboardPage() {
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center justify-between">
               <span>Daily Progress</span>
-              <CheckCircle2 className="h-4 w-4 text-primary" />
+              <CheckCircle2 className="h-4 w-4 text-success" />
             </CardDescription>
             <CardTitle className="text-2xl font-semibold tabular-nums">{completionPct}%</CardTitle>
           </CardHeader>
@@ -185,7 +185,7 @@ export function DashboardPage() {
                 {data.todaySchedule.map((act) => (
                   <div
                     key={act.id}
-                    className="flex items-center justify-between rounded-control border border-border px-3 py-2.5"
+                    className="neu-inset flex items-center justify-between rounded-[16px] px-4 py-3"
                   >
                     <div className="min-w-0">
                       <p
@@ -241,7 +241,7 @@ export function DashboardPage() {
                 {data.upcomingDeadlines.map((d) => (
                   <div
                     key={d.id}
-                    className="rounded-control border border-border px-3 py-2.5 space-y-1.5"
+                    className="neu-inset rounded-[16px] px-4 py-3 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="truncate text-sm font-medium">{d.title}</p>

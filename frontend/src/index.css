@@ -3,33 +3,44 @@
 @tailwind utilities;
 
 @layer base {
-  /* ORBIT Palette: Crisp White, Light Blue (primary), Green (completed/done), Red (deadlines/not done) */
+  /* ORBIT Calm Matte Tactile Palette
+     Low-glare matte stone canvas, soft white surfaces, zero harsh reflections,
+     balanced Green (progress/done/healthy), Light Blue (navigation/actions), Red (deadlines/not done) */
   :root {
-    --background: 204 60% 98%;          /* airy ice-white #F5FAFE */
-    --surface: 0 0% 100%;               /* pure white #FFFFFF */
-    --surface-muted: 204 55% 95%;       /* soft light-blue tint #EBF5FC */
-    --border: 204 35% 86%;              /* crisp light-blue-gray #CFE1EE */
-    --foreground: 215 35% 15%;          /* deep crisp slate text #192434 */
-    --muted-foreground: 212 18% 42%;    /* readable cool gray #586B80 */
-    --primary: 199 89% 48%;             /* Light Blue #0EA5E9 */
-    --primary-foreground: 0 0% 100%;    /* White text on light blue */
-    --success: 142 71% 38%;             /* Green #1CA64C */
-    --warning: 0 78% 52%;               /* Red for deadlines/attention #E12727 */
-    --danger: 0 76% 48%;                /* Red #D91E1E */
+    --background: 210 14% 91%;          /* Soft matte gray-white #E5E8EC (low glare) */
+    --surface: 210 18% 95%;             /* Calm matte off-white #F0F3F6 (no blinding glare) */
+    --surface-muted: 212 14% 87%;       /* Soft recessed gray #DAE0E6 */
+    --border: 212 14% 80%;              /* Gentle hairline #C5CDD6 */
+    --foreground: 216 20% 16%;          /* Comfortable charcoal #212731 */
+    --muted-foreground: 214 12% 42%;    /* Soft slate #5F6A78 */
+    --primary: 199 80% 42%;             /* Calm Light Blue #1587C1 */
+    --primary-foreground: 0 0% 100%;
+    --success: 146 62% 33%;             /* Rich calm Green #20884E */
+    --warning: 0 68% 48%;               /* Red for deadlines/attention */
+    --danger: 0 68% 46%;                /* Calm Red #C62525 */
+
+    /* Soft matte shadows — low white reflection, natural subtle depth */
+    --neu-light: rgba(255, 255, 255, 0.48);
+    --neu-dark: rgba(130, 142, 158, 0.24);
+    --neu-dark-strong: rgba(118, 130, 148, 0.32);
   }
 
   .dark {
-    --background: 212 38% 8%;
-    --surface: 212 35% 12%;
-    --surface-muted: 212 32% 17%;
-    --border: 210 26% 22%;
-    --foreground: 0 0% 98%;             /* Crisp white */
-    --muted-foreground: 204 28% 72%;    /* Light blue-gray */
-    --primary: 199 95% 58%;             /* Bright Light Blue #38BDF8 */
-    --primary-foreground: 215 45% 10%;
-    --success: 142 70% 48%;             /* Green #24D062 */
-    --warning: 0 84% 62%;               /* Red #EF4B4B */
-    --danger: 0 84% 60%;                /* Red #EF4444 */
+    --background: 222 18% 8%;           /* Deep matte charcoal #111318 */
+    --surface: 222 16% 12%;             /* Calm dark slate #1A1D24 */
+    --surface-muted: 222 20% 6%;        /* Deep matte inset #0C0E12 */
+    --border: 220 12% 20%;              /* Soft rim #2D313A */
+    --foreground: 210 16% 92%;          /* Soft off-white text (low glare) */
+    --muted-foreground: 214 12% 64%;    /* Calm cool gray */
+    --primary: 199 78% 54%;             /* Soft Light Blue #2FA8E3 */
+    --primary-foreground: 222 36% 10%;
+    --success: 146 58% 46%;             /* Calm Emerald Green #31BA6E */
+    --warning: 0 72% 58%;               /* Soft Red */
+    --danger: 0 70% 56%;                /* Soft Red #DC4141 */
+
+    --neu-light: rgba(255, 255, 255, 0.02);
+    --neu-dark: rgba(0, 0, 0, 0.50);
+    --neu-dark-strong: rgba(0, 0, 0, 0.68);
   }
 
   * {
@@ -39,15 +50,161 @@
   body {
     @apply bg-background text-foreground font-sans;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-image:
+      linear-gradient(to right, rgba(130, 142, 158, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(130, 142, 158, 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .dark body {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+    background-size: 32px 32px;
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  select {
+    box-shadow:
+      inset 2px 2px 5px var(--neu-dark),
+      inset -2px -2px 5px var(--neu-light);
+    background-color: hsl(var(--surface));
+    color: hsl(var(--foreground));
+    border: 1px solid hsl(var(--border) / 0.7);
+    border-radius: 9999px;
+  }
+
+  textarea {
+    box-shadow:
+      inset 2px 2px 6px var(--neu-dark),
+      inset -2px -2px 6px var(--neu-light);
+    background-color: hsl(var(--surface));
+    color: hsl(var(--foreground));
+    border: 1px solid hsl(var(--border) / 0.7);
+    border-radius: 18px;
+  }
+
+  .dark select,
+  .dark textarea {
+    background-color: hsl(var(--surface-muted));
+    border-color: rgba(255, 255, 255, 0.06);
   }
 }
 
 @layer utilities {
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Level 2 — Matte elevated card (soft depth, low glare) */
+  .neu-card {
+    background-color: hsl(var(--surface));
+    border: 1px solid hsl(var(--border) / 0.65);
+    box-shadow:
+      5px 5px 14px var(--neu-dark),
+      -4px -4px 12px var(--neu-light);
+  }
+
+  .dark .neu-card {
+    border-color: rgba(255, 255, 255, 0.05);
+  }
+
+  .neu-card-hover {
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+  .neu-card-hover:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      7px 7px 16px var(--neu-dark-strong),
+      -5px -5px 14px var(--neu-light);
+  }
+
+  /* Level 1 — Soft raised pill / chip / active nav */
+  .neu-raised {
+    background-color: hsl(var(--surface));
+    border: 1px solid hsl(var(--border) / 0.6);
+    box-shadow:
+      3px 3px 8px var(--neu-dark),
+      -2px -2px 7px var(--neu-light);
+  }
+  .dark .neu-raised {
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .neu-raised:hover:not(:disabled) {
+    box-shadow:
+      4px 4px 10px var(--neu-dark-strong),
+      -3px -3px 8px var(--neu-light);
+  }
+
+  .neu-raised:active:not(:disabled) {
+    box-shadow:
+      inset 2px 2px 5px var(--neu-dark),
+      inset -2px -2px 5px var(--neu-light);
+  }
+
+  /* Primary pill — calm matte Green + Light Blue accent (low glare) */
+  .neu-primary {
+    background-color: hsl(var(--success));
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      3px 3px 10px rgba(28, 120, 68, 0.22),
+      -2px -2px 6px var(--neu-light);
+  }
+  .neu-primary:hover:not(:disabled) {
+    filter: brightness(1.05);
+  }
+  .neu-primary:active:not(:disabled) {
+    box-shadow: inset 2px 2px 5px rgba(0, 45, 20, 0.28);
+  }
+
+  /* Matte green subtle tint badge / surface */
+  .neu-green-tint {
+    background-color: hsl(var(--success) / 0.12);
+    border: 1px solid hsl(var(--success) / 0.25);
+    color: hsl(var(--success));
+  }
+
+  /* Matte danger pill */
+  .neu-danger {
+    background-color: hsl(var(--danger));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      3px 3px 9px rgba(180, 35, 35, 0.22),
+      -2px -2px 6px var(--neu-light);
+  }
+
+  /* Soft recessed input & tab rail */
+  .neu-inset {
+    background-color: hsl(var(--surface-muted));
+    border: 1px solid hsl(var(--border) / 0.55);
+    box-shadow:
+      inset 2px 2px 5px var(--neu-dark),
+      inset -2px -2px 5px var(--neu-light);
+  }
+  .dark .neu-inset {
+    border-color: rgba(255, 255, 255, 0.04);
+  }
+
+  /* Floating Level 4 modal / bottom bar */
+  .neu-float {
+    background-color: hsl(var(--surface));
+    border: 1px solid hsl(var(--border) / 0.7);
+    box-shadow:
+      10px 10px 26px var(--neu-dark-strong),
+      -6px -6px 18px var(--neu-light);
+  }
+  .dark .neu-float {
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+
+  /* Sidebar panel */
+  .neu-sidebar {
+    background-color: hsl(var(--surface));
+    border-right: 1px solid hsl(var(--border) / 0.65);
+    box-shadow: 4px 0 14px var(--neu-dark);
   }
 }
