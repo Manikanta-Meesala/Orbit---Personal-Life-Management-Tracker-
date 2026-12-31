@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:orbit_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+  flyway:
+    enabled: false
+
+orbit:
+  jwt:
+    secret: dGVzdC1zZWNyZXQta2V5LWZvci1vcmJpdC1qd3QtdW5pdC1hbmQtaW50ZWdyYXRpb24tdGVzdHMtMjAyNg==
+    access-expiration-seconds: 300
+    refresh-expiration-days: 7
+  cookie:
+    secure: false
+    same-site: Lax
+    refresh-name: orbit_refresh_token
+    refresh-path: /api/v1/auth
+  storage:
+    provider: local
+    local-dir: ./target/test-storage
+

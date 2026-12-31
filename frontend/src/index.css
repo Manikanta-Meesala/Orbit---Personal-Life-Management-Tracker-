@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* ORBIT Palette: Crisp White, Light Blue (primary), Green (completed/done), Red (deadlines/not done) */
+  :root {
+    --background: 204 60% 98%;          /* airy ice-white #F5FAFE */
+    --surface: 0 0% 100%;               /* pure white #FFFFFF */
+    --surface-muted: 204 55% 95%;       /* soft light-blue tint #EBF5FC */
+    --border: 204 35% 86%;              /* crisp light-blue-gray #CFE1EE */
+    --foreground: 215 35% 15%;          /* deep crisp slate text #192434 */
+    --muted-foreground: 212 18% 42%;    /* readable cool gray #586B80 */
+    --primary: 199 89% 48%;             /* Light Blue #0EA5E9 */
+    --primary-foreground: 0 0% 100%;    /* White text on light blue */
+    --success: 142 71% 38%;             /* Green #1CA64C */
+    --warning: 0 78% 52%;               /* Red for deadlines/attention #E12727 */
+    --danger: 0 76% 48%;                /* Red #D91E1E */
+  }
+
+  .dark {
+    --background: 212 38% 8%;
+    --surface: 212 35% 12%;
+    --surface-muted: 212 32% 17%;
+    --border: 210 26% 22%;
+    --foreground: 0 0% 98%;             /* Crisp white */
+    --muted-foreground: 204 28% 72%;    /* Light blue-gray */
+    --primary: 199 95% 58%;             /* Bright Light Blue #38BDF8 */
+    --primary-foreground: 215 45% 10%;
+    --success: 142 70% 48%;             /* Green #24D062 */
+    --warning: 0 84% 62%;               /* Red #EF4B4B */
+    --danger: 0 84% 60%;                /* Red #EF4444 */
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer utilities {
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
