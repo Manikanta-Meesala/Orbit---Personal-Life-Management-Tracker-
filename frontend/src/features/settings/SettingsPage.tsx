@@ -315,15 +315,17 @@ export function SettingsPage() {
                   type="button"
                   disabled={savingModules}
                   onClick={() => void toggleModule(mod.moduleKey, mod.enabled)}
-                  className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
-                    mod.enabled ? 'bg-primary' : 'bg-border'
+                  className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-all ${
+                    mod.enabled ? 'glass-toggle-track-on' : 'glass-toggle-track'
                   }`}
                   aria-pressed={mod.enabled}
                   aria-label={`Toggle ${mod.moduleKey}`}
                 >
                   <span
-                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-                      mod.enabled ? 'translate-x-4' : 'translate-x-1'
+                    className={`inline-block h-5 w-5 transform rounded-full shadow-md transition-transform ${
+                      mod.enabled
+                        ? 'translate-x-6 bg-sky-400/90 border border-white/80'
+                        : 'translate-x-1 bg-white/90 border border-white'
                     }`}
                   />
                 </button>

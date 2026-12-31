@@ -104,9 +104,9 @@ export function FitnessPage() {
           </p>
         </div>
         <div className="neu-inset inline-flex rounded-full p-1 gap-1">
-          <Button size="sm" variant={tab === 'workouts' ? 'outline' : 'ghost'} onClick={() => setTab('workouts')}>Workouts</Button>
-          <Button size="sm" variant={tab === 'exercises' ? 'outline' : 'ghost'} onClick={() => setTab('exercises')}>Exercises</Button>
-          <Button size="sm" variant={tab === 'measurements' ? 'outline' : 'ghost'} onClick={() => setTab('measurements')}>Measurements</Button>
+          <Button size="sm" variant={tab === 'workouts' ? 'default' : 'ghost'} onClick={() => setTab('workouts')}>Workouts</Button>
+          <Button size="sm" variant={tab === 'exercises' ? 'default' : 'ghost'} onClick={() => setTab('exercises')}>Exercises</Button>
+          <Button size="sm" variant={tab === 'measurements' ? 'default' : 'ghost'} onClick={() => setTab('measurements')}>Measurements</Button>
         </div>
       </div>
 

@@ -78,8 +78,8 @@ export function AppShell() {
                   cn(
                     'flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition-all duration-150',
                     isActive
-                      ? 'neu-raised text-primary font-semibold'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-surface-muted/50',
+                      ? 'neu-nav-active font-semibold'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-white/30 dark:hover:bg-white/5',
                   )
                 }
               >
@@ -176,7 +176,7 @@ export function AppShell() {
                 className={({ isActive }) =>
                   cn(
                     'flex flex-col items-center justify-center gap-1 rounded-full my-1.5 text-[10px] font-semibold transition-all',
-                    isActive ? 'neu-inset text-primary' : 'text-muted-foreground',
+                    isActive ? 'neu-nav-active' : 'text-muted-foreground',
                   )
                 }
               >
@@ -220,7 +220,7 @@ export function AppShell() {
                     className={({ isActive }) =>
                       cn(
                         'flex items-center gap-2.5 rounded-full px-4 py-3 text-xs font-semibold transition-all',
-                        isActive ? 'neu-inset text-primary' : 'neu-raised text-foreground',
+                        isActive ? 'neu-nav-active' : 'neu-raised text-foreground',
                       )
                     }
                   >

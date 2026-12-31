@@ -111,13 +111,13 @@ export function WellnessPage() {
           <p className="mt-1 text-xs text-muted-foreground">Sleep, meditation, protected private journal, reading, and optional routines.</p>
         </div>
         <div className="neu-inset inline-flex flex-wrap rounded-full p-1 gap-1">
-          <Button size="sm" variant={tab === 'sleep' ? 'outline' : 'ghost'} onClick={() => setTab('sleep')}>Sleep</Button>
-          <Button size="sm" variant={tab === 'meditation' ? 'outline' : 'ghost'} onClick={() => setTab('meditation')}>Meditation</Button>
-          <Button size="sm" variant={tab === 'journal' ? 'outline' : 'ghost'} onClick={() => setTab('journal')}>Journal</Button>
+          <Button size="sm" variant={tab === 'sleep' ? 'default' : 'ghost'} onClick={() => setTab('sleep')}>Sleep</Button>
+          <Button size="sm" variant={tab === 'meditation' ? 'default' : 'ghost'} onClick={() => setTab('meditation')}>Meditation</Button>
+          <Button size="sm" variant={tab === 'journal' ? 'default' : 'ghost'} onClick={() => setTab('journal')}>Journal</Button>
           {spiritualEnabled && (
-            <Button size="sm" variant={tab === 'spiritual' ? 'outline' : 'ghost'} onClick={() => setTab('spiritual')}>Spiritual</Button>
+            <Button size="sm" variant={tab === 'spiritual' ? 'default' : 'ghost'} onClick={() => setTab('spiritual')}>Spiritual</Button>
           )}
-          <Button size="sm" variant={tab === 'reading' ? 'outline' : 'ghost'} onClick={() => setTab('reading')}>Reading</Button>
+          <Button size="sm" variant={tab === 'reading' ? 'default' : 'ghost'} onClick={() => setTab('reading')}>Reading</Button>
         </div>
       </div>
 

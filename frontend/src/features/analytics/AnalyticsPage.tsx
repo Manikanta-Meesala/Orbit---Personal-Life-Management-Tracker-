@@ -113,10 +113,10 @@ export function AnalyticsPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="neu-inset inline-flex rounded-full p-1 gap-1">
-            <Button size="sm" variant={mode === 'weekly' ? 'outline' : 'ghost'} onClick={() => setMode('weekly')}>
+            <Button size="sm" variant={mode === 'weekly' ? 'default' : 'ghost'} onClick={() => setMode('weekly')}>
               Weekly
             </Button>
-            <Button size="sm" variant={mode === 'monthly' ? 'outline' : 'ghost'} onClick={() => setMode('monthly')}>
+            <Button size="sm" variant={mode === 'monthly' ? 'default' : 'ghost'} onClick={() => setMode('monthly')}>
               Monthly
             </Button>
           </div>

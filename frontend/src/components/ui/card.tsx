@@ -5,7 +5,7 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
   return (
     <div
       className={cn(
-        'neu-card rounded-card text-foreground',
+        'neu-card rounded-[24px] text-foreground',
         className,
       )}
       {...props}
