@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { Download, Loader2, LogOut, Save } from 'lucide-react'
+import { InstallAppButton } from '@/components/layout/InstallAppButton'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -342,6 +343,7 @@ export function SettingsPage() {
           <CardDescription>Export your personal data as JSON anytime or sign out safely.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
+          <InstallAppButton />
           <Button variant="outline" onClick={() => void handleExport()} disabled={exporting}>
             {exporting ? (
               <Loader2 className="h-4 w-4 animate-spin" />

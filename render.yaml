@@ -19,13 +19,9 @@ services:
       - key: ORBIT_CORS_ALLOWED_ORIGINS
         sync: false
       - key: ORBIT_STORAGE_PROVIDER
-        value: supabase
-      - key: SUPABASE_URL
-        sync: false
-      - key: SUPABASE_SERVICE_ROLE_KEY
-        sync: false
-      - key: SUPABASE_STORAGE_BUCKET
-        value: orbit-documents
+        value: local
+      - key: ORBIT_STORAGE_LOCAL_DIR
+        value: /tmp/orbit-storage
       - key: ORBIT_AI_ENABLED
         value: "false"
 

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { LogOut, Menu, Moon, Sun, X } from 'lucide-react'
+import { InstallAppButton } from '@/components/layout/InstallAppButton'
 import { SIDEBAR_NAV_ITEMS } from '@/components/layout/nav-items'
 import { SyncStatusBadge } from '@/components/layout/SyncStatusBadge'
 import { OrbitLogo } from '@/components/shared/states'
@@ -135,6 +136,7 @@ export function AppShell() {
               </h1>
             </div>
             <div className="flex items-center gap-2.5">
+              <InstallAppButton compact />
               <ActiveTimerBar />
               <div className="lg:hidden">
                 <SyncStatusBadge />
