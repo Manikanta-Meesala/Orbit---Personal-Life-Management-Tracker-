@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -12,6 +11,7 @@ import {
   Settings,
   Target,
 } from 'lucide-react'
+import { FlipClock } from '@/components/shared/FlipClock'
 import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/shared/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -19,7 +19,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useAuth } from '@/contexts/AuthContext'
 import { RecommendationsCard } from '@/features/dashboard/RecommendationsCard'
 import { apiRequest } from '@/lib/api-client'
-import { formatDateLong, formatDurationMinutes, formatTimeNow } from '@/lib/time'
+import { formatDateLong, formatDurationMinutes } from '@/lib/time'
 import { getGreeting } from '@/lib/utils'
 import type { DashboardSummary } from '@/types/api'
 
@@ -28,16 +28,6 @@ export function DashboardPage() {
   const navigate = useNavigate()
   const timezone = user?.preferences?.timezone ?? 'Asia/Kolkata'
   const clockFormat = user?.preferences?.clockFormat ?? '12H'
-
-  const [nowClock, setNowClock] = useState(() => formatTimeNow(timezone, clockFormat))
-
-  useEffect(() => {
-    setNowClock(formatTimeNow(timezone, clockFormat))
-    const timer = window.setInterval(() => {
-      setNowClock(formatTimeNow(timezone, clockFormat))
-    }, 1000)
-    return () => window.clearInterval(timer)
-  }, [timezone, clockFormat])
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['dashboard-summary'],
@@ -79,15 +69,21 @@ export function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="neu-inset rounded-full px-4 py-2 text-right">
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{timezone}</p>
-            <p className="text-sm font-semibold tabular-nums text-foreground">{nowClock}</p>
+        <div className="flex flex-wrap items-start gap-2.5">
+          <FlipClock timezone={timezone} clockFormat={clockFormat} />
+          <div className="flex flex-col items-center gap-1">
+            <Button
+              variant="outline"
+              onClick={() => navigate('/settings')}
+              className="h-[44px] rounded-[11px] px-4 text-xs font-semibold gap-2"
+            >
+              <Settings className="h-4 w-4" />
+              Customize
+            </Button>
+            <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted-foreground leading-none">
+              Widgets
+            </span>
           </div>
-          <Button variant="outline" size="sm" onClick={() => navigate('/settings')}>
-            <Settings className="h-3.5 w-3.5" />
-            Customize
-          </Button>
         </div>
       </div>
 
