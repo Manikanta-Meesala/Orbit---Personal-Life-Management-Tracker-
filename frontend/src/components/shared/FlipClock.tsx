@@ -33,7 +33,7 @@ function FlipTile({ value, label }: { value: string; label: string }) {
       <div className="flip-tile flex h-[44px] w-[48px] items-center justify-center rounded-[11px] overflow-hidden select-none">
         <span
           key={value}
-          className="flip-digit-tick text-[22px] font-bold tracking-tight text-slate-100 tabular-nums leading-none"
+          className="flip-digit-tick text-[22px] font-bold tracking-tight text-slate-900 dark:text-slate-100 tabular-nums leading-none"
         >
           {value}
         </span>
@@ -73,7 +73,7 @@ export function FlipClock({
       {parts.period && (
         <div className="flex flex-col items-center gap-1">
           <div className="flip-tile flex h-[44px] w-[36px] items-center justify-center rounded-[11px] overflow-hidden select-none">
-            <span className="text-[11px] font-bold tracking-wider text-sky-300 leading-none">
+            <span className="text-[11px] font-bold tracking-wider text-primary dark:text-sky-300 leading-none">
               {parts.period}
             </span>
           </div>
