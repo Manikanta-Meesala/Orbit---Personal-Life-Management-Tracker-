@@ -72,7 +72,18 @@ export function AppShell() {
     [enabledModules],
   )
 
-  const mobilePrimary = visibleItems.filter((i) => i.mobilePrimary)
+  const mobileLeft = useMemo(() => {
+    const items = visibleItems.filter((i) => i.mobilePrimary && i.to !== '/today')
+    return items.slice(0, 2)
+  }, [visibleItems])
+  const mobileRight = useMemo(() => {
+    const items = visibleItems.filter((i) => i.mobilePrimary && i.to !== '/today')
+    return items.slice(2, 3)
+  }, [visibleItems])
+  const mobileCenter = useMemo(
+    () => visibleItems.find((i) => i.to === '/today') ?? visibleItems[0],
+    [visibleItems],
+  )
   const currentItem = SIDEBAR_NAV_ITEMS.find((i) =>
     i.to === '/' ? location.pathname === '/' : location.pathname.startsWith(i.to),
   )
@@ -304,48 +315,149 @@ export function AppShell() {
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile Floating Smooth Dock — no pill background on active tabs */}
       <nav
-        className="lg:hidden fixed bottom-3 inset-x-3 z-30 neu-float rounded-full safe-bottom"
+        className="lg:hidden fixed bottom-3 inset-x-3.5 z-30 safe-bottom pointer-events-none"
         aria-label="Mobile navigation"
       >
-        <div className="grid grid-cols-5 h-16 px-2">
-          {mobilePrimary.slice(0, 4).map((item) => {
+        <div className="orbit-mobile-dock pointer-events-auto mx-auto max-w-md rounded-full px-3 h-[70px] grid grid-cols-5 items-center">
+          {/* Left 2 items */}
+          {mobileLeft.map((item) => {
             const Icon = item.icon
+            const shortLabel =
+              item.to === '/' ? 'Home' : item.label.replace('My ', '')
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.to === '/'}
-                className={({ isActive }) =>
-                  cn(
-                    'flex flex-col items-center justify-center gap-1 rounded-full my-1.5 text-[10px] font-semibold transition-all',
-                    isActive ? 'neu-nav-active' : 'text-muted-foreground',
-                  )
-                }
+                className="group flex flex-col items-center justify-center gap-1 py-2 select-none transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-90"
               >
-                <Icon className="h-4 w-4" />
-                <span className="truncate max-w-[58px]">
-                  {item.label.replace('My ', '')}
-                </span>
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      strokeWidth={isActive ? 2.4 : 1.9}
+                      className={cn(
+                        'h-[22px] w-[22px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                        isActive
+                          ? 'text-primary -translate-y-0.5 scale-110'
+                          : 'text-muted-foreground group-hover:text-foreground',
+                      )}
+                    />
+                    <span
+                      className={cn(
+                        'text-[10px] leading-none truncate max-w-[60px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                        isActive
+                          ? 'font-semibold text-primary'
+                          : 'font-medium text-muted-foreground',
+                      )}
+                    >
+                      {shortLabel}
+                    </span>
+                  </>
+                )}
               </NavLink>
             )
           })}
+
+          {/* Center Glowing Circular Action Button (Today) */}
+          {mobileCenter && (() => {
+            const CenterIcon = mobileCenter.icon
+            return (
+              <div className="flex items-center justify-center">
+                <NavLink
+                  to={mobileCenter.to}
+                  aria-label={mobileCenter.label}
+                  title={mobileCenter.label}
+                  className={({ isActive }) =>
+                    cn(
+                      'orbit-dock-orb flex h-[54px] w-[54px] items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-90',
+                      isActive ? 'scale-105' : 'hover:scale-105',
+                    )
+                  }
+                >
+                  <CenterIcon className="h-6 w-6" strokeWidth={2.2} />
+                </NavLink>
+              </div>
+            )
+          })()}
+
+          {/* Right item (Timetable) */}
+          {mobileRight.map((item) => {
+            const Icon = item.icon
+            const shortLabel = item.label.replace('My ', '')
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                className="group flex flex-col items-center justify-center gap-1 py-2 select-none transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-90"
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      strokeWidth={isActive ? 2.4 : 1.9}
+                      className={cn(
+                        'h-[22px] w-[22px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                        isActive
+                          ? 'text-primary -translate-y-0.5 scale-110'
+                          : 'text-muted-foreground group-hover:text-foreground',
+                      )}
+                    />
+                    <span
+                      className={cn(
+                        'text-[10px] leading-none truncate max-w-[60px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                        isActive
+                          ? 'font-semibold text-primary'
+                          : 'font-medium text-muted-foreground',
+                      )}
+                    >
+                      {shortLabel}
+                    </span>
+                  </>
+                )}
+              </NavLink>
+            )
+          })}
+
+          {/* More Menu Button */}
           <button
             type="button"
             onClick={() => setMoreOpen(true)}
-            className="flex flex-col items-center justify-center gap-1 text-[10px] font-semibold text-muted-foreground"
+            className="group flex flex-col items-center justify-center gap-1 py-2 select-none transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-90"
           >
-            <Menu className="h-4 w-4" />
-            <span>More</span>
+            <Menu
+              strokeWidth={moreOpen ? 2.4 : 1.9}
+              className={cn(
+                'h-[22px] w-[22px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                moreOpen
+                  ? 'text-primary -translate-y-0.5 scale-110'
+                  : 'text-muted-foreground group-hover:text-foreground',
+              )}
+            />
+            <span
+              className={cn(
+                'text-[10px] leading-none transition-all duration-300',
+                moreOpen ? 'font-semibold text-primary' : 'font-medium text-muted-foreground',
+              )}
+            >
+              More
+            </span>
           </button>
         </div>
       </nav>
 
       {/* Mobile More Drawer */}
       {moreOpen && (
-        <div className="lg:hidden fixed inset-0 z-40 flex flex-col justify-end bg-slate-900/25 backdrop-blur-[3px]">
-          <div className="neu-float rounded-t-[28px] p-5 max-h-[75vh] overflow-y-auto safe-bottom">
+        <div
+          className="lg:hidden fixed inset-0 z-40 flex flex-col justify-end bg-slate-900/25 backdrop-blur-[3px] orbit-fade-enter"
+          onClick={() => setMoreOpen(false)}
+        >
+          <div
+            className="neu-float orbit-sheet-enter rounded-t-[28px] p-5 max-h-[75vh] overflow-y-auto safe-bottom"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-muted-foreground/30" />
             <div className="flex items-center justify-between mb-4 pb-3 border-b border-border/60">
               <span className="text-sm font-semibold">All Modules</span>
               <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setMoreOpen(false)} aria-label="Close menu">
