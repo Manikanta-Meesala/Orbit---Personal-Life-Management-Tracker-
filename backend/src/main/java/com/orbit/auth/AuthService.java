@@ -87,6 +87,13 @@ public class AuthService {
             throw new UnauthorizedException("INVALID_CREDENTIALS", "Invalid email or password.");
         }
 
+        // Smoothly migrate legacy BCrypt cost-12 hashes to cost-10 for ~4x faster future logins.
+        String currentHash = user.getPasswordHash();
+        if (currentHash != null && (currentHash.startsWith("$2a$12$") || currentHash.startsWith("$2b$12$"))) {
+            user.setPasswordHash(passwordEncoder.encode(request.password()));
+            userRepository.save(user);
+        }
+
         return issueTokens(user, userAgent);
     }
 

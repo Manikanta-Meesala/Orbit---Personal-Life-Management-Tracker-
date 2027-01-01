@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from 'react-router-dom'
@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/contexts/AuthContext'
-import { ApiError } from '@/lib/api-client'
+import { ApiError, warmUpBackend } from '@/lib/api-client'
 
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -24,6 +24,11 @@ export function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const [serverError, setServerError] = useState<string | null>(null)
+  const [slowNotice, setSlowNotice] = useState(false)
+
+  useEffect(() => {
+    warmUpBackend()
+  }, [])
 
   const {
     register,
@@ -32,6 +37,15 @@ export function LoginPage() {
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
   })
+
+  useEffect(() => {
+    if (!isSubmitting) {
+      setSlowNotice(false)
+      return
+    }
+    const timer = window.setTimeout(() => setSlowNotice(true), 3500)
+    return () => window.clearTimeout(timer)
+  }, [isSubmitting])
 
   const onSubmit = async (values: LoginFormValues) => {
     setServerError(null)
@@ -95,6 +109,12 @@ export function LoginPage() {
                 {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 Sign in
               </Button>
+
+              {slowNotice && (
+                <p className="text-center text-[11px] text-muted-foreground">
+                  Waking up the server… first request after inactivity can take a moment.
+                </p>
+              )}
             </form>
 
             <p className="mt-4 text-center text-xs text-muted-foreground">

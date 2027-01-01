@@ -74,6 +74,7 @@ public class SecurityConfig {
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/logout",
+                                "/api/v1/ping",
                                 "/actuator/health",
                                 "/actuator/info",
                                 "/v3/api-docs/**",
@@ -89,7 +90,8 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder(12);
+        // Strength 10 is OWASP-compliant and ~4x faster than 12 on constrained free-tier CPUs.
+        return new BCryptPasswordEncoder(10);
     }
 
     @Bean

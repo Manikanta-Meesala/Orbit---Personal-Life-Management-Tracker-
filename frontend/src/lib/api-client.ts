@@ -6,6 +6,19 @@ let inMemoryAccessToken: string | null = null
 let refreshPromise: Promise<AuthResponse | null> | null = null
 let onSessionExpired: (() => void) | null = null
 
+/**
+ * Lightweight DB-free pre-warm ping so Render starts waking up while the user
+ * types their credentials (does not wake Neon PostgreSQL).
+ */
+export function warmUpBackend(): void {
+  void fetch(`${API_BASE_URL}/ping`, {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+  }).catch(() => {
+    // Silent best-effort pre-warm
+  })
+}
+
 export function setAccessToken(token: string | null) {
   inMemoryAccessToken = token
 }
