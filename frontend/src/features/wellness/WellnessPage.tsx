@@ -126,16 +126,20 @@ export function WellnessPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><Moon className="h-4 w-4 text-primary" />Sleep Summary</CardTitle>
-              <CardDescription>Real logged entries only — ORBIT never fabricates sleep metrics.</CardDescription>
+              <CardDescription>Track your sleep schedule and rest quality over time.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-control bg-surface-muted p-3">
-                  <p className="text-lg font-semibold tabular-nums">{sleepSummary?.lastNightHours ?? '—'}h</p>
+                  <p className="text-lg font-semibold tabular-nums">
+                    {sleepSummary?.lastNightHours != null ? `${sleepSummary.lastNightHours}h` : '—'}
+                  </p>
                   <p className="text-[11px] text-muted-foreground">Latest</p>
                 </div>
                 <div className="rounded-control bg-surface-muted p-3">
-                  <p className="text-lg font-semibold tabular-nums">{sleepSummary?.averageHours7d ?? '—'}h</p>
+                  <p className="text-lg font-semibold tabular-nums">
+                    {sleepSummary?.averageHours7d != null ? `${sleepSummary.averageHours7d}h` : '—'}
+                  </p>
                   <p className="text-[11px] text-muted-foreground">7d avg</p>
                 </div>
                 <div className="rounded-control bg-surface-muted p-3">

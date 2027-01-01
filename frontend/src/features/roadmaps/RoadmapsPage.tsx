@@ -233,7 +233,7 @@ export function RoadmapsPage() {
                     Roadmap PDFs &amp; Files (This Device)
                   </CardTitle>
                   <CardDescription className="text-[11px]">
-                    Stored privately on this device for instant PDF viewing — zero database bloat.
+                    Saved privately on this device so you can open them anytime.
                   </CardDescription>
                 </div>
                 <label className="cursor-pointer shrink-0">
@@ -578,7 +578,7 @@ export function RoadmapsPage() {
             </CardTitle>
             <CardDescription className="text-xs">
               {vaultDocs.length === 0
-                ? 'Uploaded PDFs and roadmap files are saved privately on this device for instant viewing without filling your cloud database.'
+                ? 'Uploaded PDFs and roadmap files are saved privately on this device for quick viewing anytime.'
                 : `${vaultDocs.length} file${vaultDocs.length === 1 ? '' : 's'} · ${formatBytes(totalVaultBytes)} stored on this device.`}
             </CardDescription>
           </div>

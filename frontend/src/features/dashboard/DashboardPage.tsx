@@ -65,7 +65,7 @@ export function DashboardPage() {
             {getGreeting(timezone)}, {data.fullName.split(' ')[0]}
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Live metrics calculated directly from your database records.
+            Here&apos;s your live snapshot for today.
           </p>
         </div>
 
@@ -161,7 +161,7 @@ export function DashboardPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle>Today&apos;s Activities</CardTitle>
-              <CardDescription>Real activities scheduled for {data.date}</CardDescription>
+              <CardDescription>Your schedule for {data.date}</CardDescription>
             </div>
             <Button size="sm" variant="outline" onClick={() => navigate('/activities')}>
               View all
@@ -271,13 +271,18 @@ export function DashboardPage() {
               Fitness Summary
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <p className="text-lg font-semibold tabular-nums">
-              {formatDurationMinutes(m.workoutMinutesToday)}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Workout &amp; bodybuilding tracker arrives in Milestone 5.
-            </p>
+          <CardContent className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-lg font-semibold tabular-nums">
+                {formatDurationMinutes(m.workoutMinutesToday)}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {m.workoutMinutesToday > 0 ? 'Logged workout time today.' : 'No workouts logged yet today.'}
+              </p>
+            </div>
+            <Button size="sm" variant="outline" onClick={() => navigate('/fitness')}>
+              Log workout
+            </Button>
           </CardContent>
         </Card>
 
@@ -288,13 +293,20 @@ export function DashboardPage() {
               Sleep Summary
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <p className="text-lg font-semibold tabular-nums">
-              {m.sleepHoursLastNight != null ? `${m.sleepHoursLastNight.toFixed(1)}h` : '—'}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              No sleep record entered yet. ORBIT never fabricates sleep data.
-            </p>
+          <CardContent className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-lg font-semibold tabular-nums">
+                {m.sleepHoursLastNight != null ? `${m.sleepHoursLastNight.toFixed(1)}h` : '—'}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {m.sleepHoursLastNight != null
+                  ? 'Recorded from last night.'
+                  : 'No sleep logged yet for last night.'}
+              </p>
+            </div>
+            <Button size="sm" variant="outline" onClick={() => navigate('/wellness')}>
+              Log sleep
+            </Button>
           </CardContent>
         </Card>
 

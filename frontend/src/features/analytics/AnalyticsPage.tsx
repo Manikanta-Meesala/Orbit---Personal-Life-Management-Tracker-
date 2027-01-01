@@ -108,7 +108,7 @@ export function AnalyticsPage() {
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">Progress &amp; Analytics</h2>
           <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-            {report.fromDate} → {report.toDate} · Real database metrics only (zero fabricated data)
+            {report.fromDate} → {report.toDate} · Live summary based on your logged activity
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">

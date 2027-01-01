@@ -47,7 +47,7 @@ export function SyncStatusBadge({ compact = false }: { compact?: boolean }) {
       )
     }
     return (
-      <Badge variant="warning" title="Offline mode. Pending records are safely queued in IndexedDB.">
+      <Badge variant="warning" title="Offline mode. Your changes are saved on this device and will sync automatically.">
         <WifiOff className="h-3 w-3" />
         Offline{pendingCount > 0 ? ` (${pendingCount})` : ''}
       </Badge>
@@ -98,7 +98,7 @@ export function SyncStatusBadge({ compact = false }: { compact?: boolean }) {
     return (
       <span
         className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
-        title="Connected and synced with ORBIT server."
+        title="All changes saved and synced."
         aria-label="Synced"
       >
         <CheckCircle2 className="h-3.5 w-3.5" />
@@ -107,7 +107,7 @@ export function SyncStatusBadge({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <Badge variant="success" title="Connected and synced with ORBIT server.">
+    <Badge variant="success" title="All changes saved and synced.">
       <CheckCircle2 className="h-3 w-3" />
       Synced
     </Badge>

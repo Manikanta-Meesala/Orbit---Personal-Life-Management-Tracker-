@@ -155,7 +155,7 @@ export function ImportWizardModal({
     <Modal
       open={open}
       title="Import Learning Roadmap"
-      description="Zero-AI heuristic extractor supporting PDF, DOCX, XLSX, CSV, Markdown, TXT, or pasted text. Preview and edit before saving."
+      description="Import from PDF, DOCX, XLSX, CSV, Markdown, TXT, or pasted text. Review and edit everything before saving."
       onClose={resetAndClose}
     >
       {!editedPreview ? (
@@ -205,7 +205,7 @@ export function ImportWizardModal({
                 {file ? file.name : 'Choose PDF, DOCX, XLSX, CSV, MD, or TXT'}
               </span>
               <span className="text-xs text-muted-foreground mt-1">
-                Max 15 MB · Original saved on this device · Topics synced to Neon cloud
+                Max 15 MB · Original file stays on this device · Topics sync across your devices
               </span>
               <input
                 type="file"

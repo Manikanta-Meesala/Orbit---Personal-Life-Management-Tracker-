@@ -129,7 +129,7 @@ export function SettingsPage() {
       })
       setThemeMode(prefs.themeMode)
       await refreshProfile()
-      toast.success('Settings saved to database')
+      toast.success('Settings saved')
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to save settings')
     }
@@ -185,7 +185,7 @@ export function SettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Profile &amp; Display</CardTitle>
-            <CardDescription>Stored securely in PostgreSQL and synced across devices.</CardDescription>
+            <CardDescription>Synced securely across all your devices.</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">

@@ -49,7 +49,7 @@ export function RecommendationsCard() {
             <Lightbulb className="h-4 w-4 text-warning" />
             Smart Recommendations
           </CardTitle>
-          <CardDescription>Rule-based insights from real DB records — never edits your schedule automatically.</CardDescription>
+          <CardDescription>Helpful suggestions based on your activity — you stay in control of your schedule.</CardDescription>
         </div>
         <Button size="sm" variant="outline" onClick={() => refresh.mutate()} disabled={refresh.isPending}>
           <RefreshCw className={`h-3.5 w-3.5 ${refresh.isPending ? 'animate-spin' : ''}`} />
