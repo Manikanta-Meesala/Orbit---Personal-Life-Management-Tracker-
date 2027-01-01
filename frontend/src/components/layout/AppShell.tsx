@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { LogOut, Menu, Moon, Sun, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { ChevronDown, Globe, LogOut, Menu, Moon, Settings, Sun, X } from 'lucide-react'
 import { InstallAppButton } from '@/components/layout/InstallAppButton'
 import { SIDEBAR_NAV_ITEMS } from '@/components/layout/nav-items'
 import { SyncStatusBadge } from '@/components/layout/SyncStatusBadge'
@@ -16,7 +16,46 @@ export function AppShell() {
   const { user, logout, refreshProfile } = useAuth()
   const { resolvedTheme, setThemeMode } = useTheme()
   const [moreOpen, setMoreOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const profileMenuRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
+  const navigate = useNavigate()
+
+  const userInitials = useMemo(() => {
+    const name = user?.fullName?.trim()
+    if (!name) return 'U'
+    const parts = name.split(/\s+/)
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+  }, [user?.fullName])
+
+  const firstName = useMemo(() => {
+    const name = user?.fullName?.trim()
+    if (!name) return 'Profile'
+    return name.split(/\s+/)[0]
+  }, [user?.fullName])
+
+  useEffect(() => {
+    setProfileOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (!profileOpen) return
+    const handleClickOutside = (event: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
+        setProfileOpen(false)
+      }
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setProfileOpen(false)
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [profileOpen])
 
   const enabledModules = useMemo(() => {
     const map = new Map<string, boolean>()
@@ -125,8 +164,8 @@ export function AppShell() {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
         {/* Top Bar */}
-        <header className="sticky top-0 z-10 flex h-16 items-center justify-between px-4 lg:px-8 pt-2">
-          <div className="neu-card flex w-full items-center justify-between rounded-full px-5 py-2.5">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between px-4 lg:px-8 pt-2">
+          <div className="neu-card flex w-full items-center justify-between rounded-full px-4 sm:px-5 py-2">
             <div className="flex items-center gap-3 min-w-0">
               <div className="lg:hidden">
                 <OrbitLogo />
@@ -135,24 +174,127 @@ export function AppShell() {
                 {currentItem?.label ?? 'ORBIT'}
               </h1>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 sm:gap-2.5">
               <InstallAppButton compact />
               <ActiveTimerBar />
               <div className="lg:hidden">
                 <SyncStatusBadge />
               </div>
+
+              {/* Theme Toggle Pill */}
               <Button
                 variant="outline"
                 size="icon"
-                className="h-8 w-8 lg:hidden"
-                onClick={toggleQuickTheme}
-                aria-label="Toggle theme"
+                className="h-9 w-9 shrink-0 rounded-full"
+                onClick={() => void toggleQuickTheme()}
+                aria-label={resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                title={resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
               >
-                {resolvedTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                {resolvedTheme === 'dark' ? (
+                  <Sun className="h-4 w-4 text-amber-400" />
+                ) : (
+                  <Moon className="h-4 w-4 text-primary" />
+                )}
               </Button>
-              <span className="hidden sm:inline-block neu-inset rounded-full px-3 py-1 text-[11px] font-medium text-muted-foreground tabular-nums">
-                {user?.preferences?.timezone ?? 'Asia/Kolkata'}
-              </span>
+
+              {/* Profile Pill & Dropdown */}
+              <div className="relative" ref={profileMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen((open) => !open)}
+                  aria-haspopup="menu"
+                  aria-expanded={profileOpen}
+                  aria-label="Open profile menu"
+                  className="neu-inset flex items-center gap-2 rounded-full pl-1 pr-2.5 py-1 text-xs font-semibold text-foreground transition-all hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold text-primary">
+                    {userInitials}
+                  </span>
+                  <span className="hidden sm:inline-block max-w-[110px] truncate">
+                    {firstName}
+                  </span>
+                  <ChevronDown
+                    className={cn(
+                      'hidden sm:inline-block h-3.5 w-3.5 text-muted-foreground transition-transform duration-150',
+                      profileOpen && 'rotate-180',
+                    )}
+                  />
+                </button>
+
+                {profileOpen && (
+                  <div
+                    role="menu"
+                    className="neu-float absolute right-0 mt-2.5 w-64 rounded-[22px] p-2.5 z-50"
+                  >
+                    <div className="flex items-center gap-3 rounded-[16px] px-3 py-2.5 neu-inset mb-2">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">
+                        {userInitials}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-foreground">
+                          {user?.fullName ?? 'ORBIT User'}
+                        </p>
+                        <p className="truncate text-[11px] text-muted-foreground">
+                          {user?.email ?? ''}
+                        </p>
+                        <p className="mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground tabular-nums">
+                          <Globe className="h-3 w-3 shrink-0" />
+                          <span className="truncate">{user?.preferences?.timezone ?? 'Asia/Kolkata'}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setProfileOpen(false)
+                          navigate('/settings')
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-white/40 dark:hover:bg-white/10"
+                      >
+                        <Settings className="h-4 w-4 text-muted-foreground" />
+                        Profile &amp; Settings
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => void toggleQuickTheme()}
+                        className="flex w-full items-center justify-between rounded-full px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-white/40 dark:hover:bg-white/10"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          {resolvedTheme === 'dark' ? (
+                            <Sun className="h-4 w-4 text-amber-400" />
+                          ) : (
+                            <Moon className="h-4 w-4 text-primary" />
+                          )}
+                          Theme
+                        </span>
+                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                          {resolvedTheme === 'dark' ? 'Dark' : 'Light'}
+                        </span>
+                      </button>
+
+                      <div className="my-1 border-t border-border/50" />
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setProfileOpen(false)
+                          void logout()
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-xs font-medium text-danger transition-colors hover:bg-danger/10"
+                      >
+                        <LogOut className="h-4 w-4" />
+                        Sign out
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </header>
