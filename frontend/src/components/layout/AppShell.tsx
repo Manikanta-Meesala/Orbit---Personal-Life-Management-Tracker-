@@ -72,16 +72,8 @@ export function AppShell() {
     [enabledModules],
   )
 
-  const mobileLeft = useMemo(() => {
-    const items = visibleItems.filter((i) => i.mobilePrimary && i.to !== '/today')
-    return items.slice(0, 2)
-  }, [visibleItems])
-  const mobileRight = useMemo(() => {
-    const items = visibleItems.filter((i) => i.mobilePrimary && i.to !== '/today')
-    return items.slice(2, 3)
-  }, [visibleItems])
-  const mobileCenter = useMemo(
-    () => visibleItems.find((i) => i.to === '/today') ?? visibleItems[0],
+  const mobilePrimary = useMemo(
+    () => visibleItems.filter((i) => i.mobilePrimary).slice(0, 4),
     [visibleItems],
   )
   const currentItem = SIDEBAR_NAV_ITEMS.find((i) =>
@@ -315,101 +307,42 @@ export function AppShell() {
         </main>
       </div>
 
-      {/* Mobile Floating Smooth Dock — no pill background on active tabs */}
+      {/* Mobile Floating Smooth Dock — all buttons equal, active highlights smoothly */}
       <nav
         className="lg:hidden fixed bottom-3 inset-x-3.5 z-30 safe-bottom pointer-events-none"
         aria-label="Mobile navigation"
       >
-        <div className="orbit-mobile-dock pointer-events-auto mx-auto max-w-md rounded-full px-3 h-[70px] grid grid-cols-5 items-center">
-          {/* Left 2 items */}
-          {mobileLeft.map((item) => {
+        <div className="orbit-mobile-dock pointer-events-auto mx-auto max-w-md rounded-full px-2 h-[66px] grid grid-cols-5 items-center gap-1">
+          {mobilePrimary.map((item) => {
             const Icon = item.icon
-            const shortLabel =
-              item.to === '/' ? 'Home' : item.label.replace('My ', '')
+            const shortLabel = item.to === '/' ? 'Home' : item.label.replace('My ', '')
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.to === '/'}
-                className="group flex flex-col items-center justify-center gap-1 py-2 select-none transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-90"
+                className={({ isActive }) =>
+                  cn(
+                    'group flex flex-col items-center justify-center gap-1 rounded-[20px] py-2 select-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-90',
+                    isActive
+                      ? 'bg-primary/15 dark:bg-primary/20 text-primary'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )
+                }
               >
                 {({ isActive }) => (
                   <>
                     <Icon
                       strokeWidth={isActive ? 2.4 : 1.9}
                       className={cn(
-                        'h-[22px] w-[22px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
-                        isActive
-                          ? 'text-primary -translate-y-0.5 scale-110'
-                          : 'text-muted-foreground group-hover:text-foreground',
+                        'h-[21px] w-[21px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                        isActive && '-translate-y-0.5 scale-105',
                       )}
                     />
                     <span
                       className={cn(
-                        'text-[10px] leading-none truncate max-w-[60px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
-                        isActive
-                          ? 'font-semibold text-primary'
-                          : 'font-medium text-muted-foreground',
-                      )}
-                    >
-                      {shortLabel}
-                    </span>
-                  </>
-                )}
-              </NavLink>
-            )
-          })}
-
-          {/* Center Glowing Circular Action Button (Today) */}
-          {mobileCenter && (() => {
-            const CenterIcon = mobileCenter.icon
-            return (
-              <div className="flex items-center justify-center">
-                <NavLink
-                  to={mobileCenter.to}
-                  aria-label={mobileCenter.label}
-                  title={mobileCenter.label}
-                  className={({ isActive }) =>
-                    cn(
-                      'orbit-dock-orb flex h-[54px] w-[54px] items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-90',
-                      isActive ? 'scale-105' : 'hover:scale-105',
-                    )
-                  }
-                >
-                  <CenterIcon className="h-6 w-6" strokeWidth={2.2} />
-                </NavLink>
-              </div>
-            )
-          })()}
-
-          {/* Right item (Timetable) */}
-          {mobileRight.map((item) => {
-            const Icon = item.icon
-            const shortLabel = item.label.replace('My ', '')
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                className="group flex flex-col items-center justify-center gap-1 py-2 select-none transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-90"
-              >
-                {({ isActive }) => (
-                  <>
-                    <Icon
-                      strokeWidth={isActive ? 2.4 : 1.9}
-                      className={cn(
-                        'h-[22px] w-[22px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
-                        isActive
-                          ? 'text-primary -translate-y-0.5 scale-110'
-                          : 'text-muted-foreground group-hover:text-foreground',
-                      )}
-                    />
-                    <span
-                      className={cn(
-                        'text-[10px] leading-none truncate max-w-[60px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
-                        isActive
-                          ? 'font-semibold text-primary'
-                          : 'font-medium text-muted-foreground',
+                        'text-[10px] leading-none truncate max-w-[60px] transition-all duration-300',
+                        isActive ? 'font-semibold' : 'font-medium',
                       )}
                     >
                       {shortLabel}
@@ -424,21 +357,24 @@ export function AppShell() {
           <button
             type="button"
             onClick={() => setMoreOpen(true)}
-            className="group flex flex-col items-center justify-center gap-1 py-2 select-none transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-90"
+            className={cn(
+              'group flex flex-col items-center justify-center gap-1 rounded-[20px] py-2 select-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-90',
+              moreOpen
+                ? 'bg-primary/15 dark:bg-primary/20 text-primary'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
           >
             <Menu
               strokeWidth={moreOpen ? 2.4 : 1.9}
               className={cn(
-                'h-[22px] w-[22px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
-                moreOpen
-                  ? 'text-primary -translate-y-0.5 scale-110'
-                  : 'text-muted-foreground group-hover:text-foreground',
+                'h-[21px] w-[21px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                moreOpen && '-translate-y-0.5 scale-105',
               )}
             />
             <span
               className={cn(
                 'text-[10px] leading-none transition-all duration-300',
-                moreOpen ? 'font-semibold text-primary' : 'font-medium text-muted-foreground',
+                moreOpen ? 'font-semibold' : 'font-medium',
               )}
             >
               More
