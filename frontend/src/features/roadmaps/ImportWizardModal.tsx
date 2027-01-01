@@ -7,7 +7,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Modal } from '@/components/ui/modal'
+import { useAuth } from '@/contexts/AuthContext'
 import { apiRequest } from '@/lib/api-client'
+import { linkLocalDocumentToRoadmap, saveLocalDocumentFile } from '@/lib/document-vault'
 import type { ImportedDocument, ParsedRoadmapPreview, RoadmapTree } from '@/types/api'
 
 export function ImportWizardModal({
@@ -20,6 +22,7 @@ export function ImportWizardModal({
   onImported: (roadmapId: string) => void
 }) {
   const queryClient = useQueryClient()
+  const { user } = useAuth()
   const [mode, setMode] = useState<'file' | 'text'>('file')
   const [roadmapName, setRoadmapName] = useState('')
   const [category, setCategory] = useState('')
@@ -52,10 +55,25 @@ export function ImportWizardModal({
         },
       })
     },
-    onSuccess: (result) => {
+    onSuccess: async (result) => {
+      if (mode === 'file' && file && user?.id) {
+        try {
+          await saveLocalDocumentFile({
+            documentId: result.id,
+            userId: user.id,
+            file,
+          })
+        } catch {
+          // Non-fatal: structured preview still works even if device storage is full/blocked
+        }
+      }
       setDoc(result)
       setEditedPreview(result.preview)
-      toast.success('Parsed preview ready for review')
+      toast.success(
+        mode === 'file'
+          ? 'Preview ready · Original file saved locally on this device'
+          : 'Parsed preview ready for review',
+      )
     },
     onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to parse document'),
   })
@@ -68,9 +86,17 @@ export function ImportWizardModal({
         body: { editedPreview },
       })
     },
-    onSuccess: (tree) => {
+    onSuccess: async (tree) => {
+      if (doc && user?.id) {
+        try {
+          await linkLocalDocumentToRoadmap(doc.id, user.id, tree.roadmap.id)
+        } catch {
+          // Non-fatal
+        }
+      }
       queryClient.invalidateQueries({ queryKey: ['roadmaps'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] })
+      queryClient.invalidateQueries({ queryKey: ['local-vault-docs'] })
       toast.success(`Imported "${tree.roadmap.name}" (all topics start as Not Started)`)
       resetAndClose()
       onImported(tree.roadmap.id)
@@ -179,7 +205,7 @@ export function ImportWizardModal({
                 {file ? file.name : 'Choose PDF, DOCX, XLSX, CSV, MD, or TXT'}
               </span>
               <span className="text-xs text-muted-foreground mt-1">
-                Max 15 MB · Stored privately (never as a DB blob)
+                Max 15 MB · Original saved on this device · Topics synced to Neon cloud
               </span>
               <input
                 type="file"

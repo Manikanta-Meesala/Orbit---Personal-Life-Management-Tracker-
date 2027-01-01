@@ -1,6 +1,10 @@
 spring:
   application:
     name: orbit-backend
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 16MB
   jpa:
     open-in-view: false
     hibernate:

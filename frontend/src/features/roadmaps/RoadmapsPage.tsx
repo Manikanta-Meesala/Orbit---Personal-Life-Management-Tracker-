@@ -7,7 +7,12 @@ import {
   ChevronRight,
   Circle,
   Clock,
+  Download,
+  Eye,
+  FileText,
   FileUp,
+  FolderDown,
+  HardDrive,
   Map as MapIcon,
   Plus,
   Trash2,
@@ -19,8 +24,21 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ConfirmDialog, Modal } from '@/components/ui/modal'
+import { useAuth } from '@/contexts/AuthContext'
+import { DocumentViewerModal } from '@/features/roadmaps/DocumentViewerModal'
 import { ImportWizardModal } from '@/features/roadmaps/ImportWizardModal'
 import { apiRequest } from '@/lib/api-client'
+import {
+  deleteLocalDocumentFile,
+  downloadLocalDocument,
+  formatBytes,
+  getLocalDocumentsForUser,
+  isPdfDocument,
+  saveDocumentsToPickedFolder,
+  saveLocalDocumentFile,
+  supportsDirectoryPicker,
+  type LocalDocumentRecord,
+} from '@/lib/document-vault'
 import { formatDurationMinutes } from '@/lib/time'
 import type { PriorityLevel, RoadmapItemStatus, RoadmapSummary, RoadmapTree } from '@/types/api'
 
@@ -32,10 +50,12 @@ const NEXT_STATUS: Record<RoadmapItemStatus, RoadmapItemStatus> = {
 
 export function RoadmapsPage() {
   const queryClient = useQueryClient()
+  const { user } = useAuth()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [importOpen, setImportOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<RoadmapSummary | null>(null)
+  const [viewingDoc, setViewingDoc] = useState<LocalDocumentRecord | null>(null)
 
   const [newName, setNewName] = useState('')
   const [newCategory, setNewCategory] = useState('')
@@ -53,6 +73,53 @@ export function RoadmapsPage() {
     queryFn: () => apiRequest<RoadmapTree>(`/roadmaps/${selectedId}/tree`),
     enabled: Boolean(selectedId),
   })
+
+  const { data: vaultDocs = [] } = useQuery({
+    queryKey: ['local-vault-docs', user?.id],
+    queryFn: () => (user?.id ? getLocalDocumentsForUser(user.id) : Promise.resolve([])),
+    enabled: Boolean(user?.id),
+  })
+
+  const totalVaultBytes = vaultDocs.reduce((sum, d) => sum + d.sizeBytes, 0)
+  const roadmapVaultDocs = selectedId ? vaultDocs.filter((d) => d.roadmapId === selectedId) : []
+
+  const handleAttachLocalFile = async (file: File | undefined, roadmapId: string | null) => {
+    if (!file || !user?.id) return
+    if (file.size > 15 * 1024 * 1024) {
+      toast.error('Please choose a file smaller than 15 MB.')
+      return
+    }
+    try {
+      await saveLocalDocumentFile({
+        documentId: `local-${crypto.randomUUID()}`,
+        userId: user.id,
+        roadmapId,
+        file,
+      })
+      queryClient.invalidateQueries({ queryKey: ['local-vault-docs'] })
+      toast.success(`Saved "${file.name}" on this device`)
+    } catch {
+      toast.error('Could not save file on this device.')
+    }
+  }
+
+  const handleRemoveLocalFile = async (doc: LocalDocumentRecord) => {
+    if (!user?.id) return
+    await deleteLocalDocumentFile(doc.documentId, user.id)
+    queryClient.invalidateQueries({ queryKey: ['local-vault-docs'] })
+    toast.success(`Removed local copy of "${doc.filename}"`)
+  }
+
+  const handleSaveAllToFolder = async () => {
+    if (vaultDocs.length === 0) return
+    try {
+      const count = await saveDocumentsToPickedFolder(vaultDocs)
+      toast.success(`Saved ${count} file${count === 1 ? '' : 's'} to your chosen folder`)
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return
+      toast.error(err instanceof Error ? err.message : 'Could not save to folder')
+    }
+  }
 
   const createRoadmap = useMutation({
     mutationFn: () =>
@@ -157,6 +224,86 @@ export function RoadmapsPage() {
               />
             </div>
 
+            {/* Device-local PDF / Document Vault for this roadmap */}
+            <Card>
+              <CardHeader className="pb-2 flex flex-row items-center justify-between gap-2 space-y-0">
+                <div className="min-w-0">
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <HardDrive className="h-4 w-4 text-primary shrink-0" />
+                    Roadmap PDFs &amp; Files (This Device)
+                  </CardTitle>
+                  <CardDescription className="text-[11px]">
+                    Stored privately on this device for instant PDF viewing — zero database bloat.
+                  </CardDescription>
+                </div>
+                <label className="cursor-pointer shrink-0">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-semibold hover:bg-white/40 dark:hover:bg-white/10 transition-colors">
+                    <Plus className="h-3.5 w-3.5" />
+                    Attach PDF
+                  </span>
+                  <input
+                    type="file"
+                    className="hidden"
+                    accept=".pdf,.docx,.xlsx,.xls,.csv,.md,.markdown,.txt"
+                    onChange={(e) => {
+                      void handleAttachLocalFile(e.target.files?.[0], selectedId)
+                      e.target.value = ''
+                    }}
+                  />
+                </label>
+              </CardHeader>
+              <CardContent>
+                {roadmapVaultDocs.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    No files stored on this device for this roadmap yet. Attach a PDF copy anytime to open it here.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {roadmapVaultDocs.map((doc) => (
+                      <div
+                        key={doc.documentId}
+                        className="neu-inset flex flex-wrap items-center justify-between gap-2 rounded-[16px] px-3.5 py-2.5"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <FileText className="h-4 w-4 text-primary shrink-0" />
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-semibold text-foreground">{doc.filename}</p>
+                            <p className="text-[10px] text-muted-foreground tabular-nums">
+                              {formatBytes(doc.sizeBytes)} · {isPdfDocument(doc) ? 'PDF' : 'File'}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <Button size="sm" variant="outline" onClick={() => setViewingDoc(doc)}>
+                            <Eye className="h-3.5 w-3.5" />
+                            {isPdfDocument(doc) ? 'View PDF' : 'Open'}
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-8 w-8"
+                            onClick={() => downloadLocalDocument(doc)}
+                            aria-label="Download file"
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-8 w-8 text-muted-foreground hover:text-danger"
+                            onClick={() => void handleRemoveLocalFile(doc)}
+                            aria-label="Remove local file"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
             {tree.phases.length === 0 ? (
               <EmptyState
                 icon={MapIcon}
@@ -256,6 +403,8 @@ export function RoadmapsPage() {
             </form>
           </div>
         )}
+
+        <DocumentViewerModal document={viewingDoc} onClose={() => setViewingDoc(null)} />
       </div>
     )
   }
@@ -418,6 +567,96 @@ export function RoadmapsPage() {
         onConfirm={() => deleteTarget && deleteRoadmap.mutate(deleteTarget.id)}
         onCancel={() => setDeleteTarget(null)}
       />
+
+      {/* Local File Vault (Device Storage) */}
+      <Card>
+        <CardHeader className="pb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between space-y-0">
+          <div>
+            <CardTitle className="text-base flex items-center gap-2">
+              <HardDrive className="h-4 w-4 text-primary" />
+              Local File Vault (Saved on This Device)
+            </CardTitle>
+            <CardDescription className="text-xs">
+              {vaultDocs.length === 0
+                ? 'Uploaded PDFs and roadmap files are saved privately on this device for instant viewing without filling your cloud database.'
+                : `${vaultDocs.length} file${vaultDocs.length === 1 ? '' : 's'} · ${formatBytes(totalVaultBytes)} stored on this device.`}
+            </CardDescription>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {vaultDocs.length > 0 && supportsDirectoryPicker() && (
+              <Button size="sm" variant="outline" onClick={() => void handleSaveAllToFolder()}>
+                <FolderDown className="h-3.5 w-3.5" />
+                Save all to folder
+              </Button>
+            )}
+            <label className="cursor-pointer">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-semibold hover:bg-white/40 dark:hover:bg-white/10 transition-colors">
+                <Plus className="h-3.5 w-3.5" />
+                Add PDF
+              </span>
+              <input
+                type="file"
+                className="hidden"
+                accept=".pdf,.docx,.xlsx,.xls,.csv,.md,.markdown,.txt"
+                onChange={(e) => {
+                  void handleAttachLocalFile(e.target.files?.[0], null)
+                  e.target.value = ''
+                }}
+              />
+            </label>
+          </div>
+        </CardHeader>
+        {vaultDocs.length > 0 && (
+          <CardContent className="space-y-2">
+            {vaultDocs.map((doc) => {
+              const linked = doc.roadmapId ? roadmaps.find((r) => r.id === doc.roadmapId) : null
+              return (
+                <div
+                  key={doc.documentId}
+                  className="neu-inset flex flex-wrap items-center justify-between gap-2 rounded-[16px] px-3.5 py-2.5"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <FileText className="h-4 w-4 text-primary shrink-0" />
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-foreground">{doc.filename}</p>
+                      <p className="text-[10px] text-muted-foreground tabular-nums">
+                        {formatBytes(doc.sizeBytes)}
+                        {linked ? ` · ${linked.name}` : ' · Unlinked'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Button size="sm" variant="outline" onClick={() => setViewingDoc(doc)}>
+                      <Eye className="h-3.5 w-3.5" />
+                      {isPdfDocument(doc) ? 'View PDF' : 'Open'}
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8"
+                      onClick={() => downloadLocalDocument(doc)}
+                      aria-label="Download file"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-muted-foreground hover:text-danger"
+                      onClick={() => void handleRemoveLocalFile(doc)}
+                      aria-label="Remove local file"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              )
+            })}
+          </CardContent>
+        )}
+      </Card>
+
+      <DocumentViewerModal document={viewingDoc} onClose={() => setViewingDoc(null)} />
     </div>
   )
 }
