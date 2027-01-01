@@ -181,7 +181,7 @@ export function AppShell() {
               <InstallAppButton compact />
               <ActiveTimerBar />
               <div className="lg:hidden">
-                <SyncStatusBadge />
+                <SyncStatusBadge compact />
               </div>
 
               {/* Theme Toggle Pill */}
@@ -208,9 +208,9 @@ export function AppShell() {
                   aria-haspopup="menu"
                   aria-expanded={profileOpen}
                   aria-label="Open profile menu"
-                  className="neu-inset flex items-center gap-2 rounded-full pl-1 pr-2.5 py-1 text-xs font-semibold text-foreground transition-all hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                  className="neu-inset flex items-center justify-center sm:justify-start gap-2 rounded-full p-1 sm:pl-1 sm:pr-2.5 sm:py-1 text-xs font-semibold text-foreground transition-all hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold text-primary">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold leading-none text-primary">
                     {userInitials}
                   </span>
                   <span className="hidden sm:inline-block max-w-[110px] truncate">
@@ -307,7 +307,7 @@ export function AppShell() {
         </main>
       </div>
 
-      {/* Mobile Floating Smooth Dock — all buttons equal, active highlights smoothly */}
+      {/* Mobile Floating Smooth Dock — clean icons & text, no rounded active background */}
       <nav
         className="lg:hidden fixed bottom-3 inset-x-3.5 z-30 safe-bottom pointer-events-none"
         aria-label="Mobile navigation"
@@ -323,9 +323,9 @@ export function AppShell() {
                 end={item.to === '/'}
                 className={({ isActive }) =>
                   cn(
-                    'group flex flex-col items-center justify-center gap-1 rounded-[20px] py-2 select-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-90',
+                    'group flex flex-col items-center justify-center gap-1 py-2 select-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-90',
                     isActive
-                      ? 'bg-primary/15 dark:bg-primary/20 text-primary'
+                      ? 'text-primary'
                       : 'text-muted-foreground hover:text-foreground',
                   )
                 }
@@ -358,9 +358,9 @@ export function AppShell() {
             type="button"
             onClick={() => setMoreOpen(true)}
             className={cn(
-              'group flex flex-col items-center justify-center gap-1 rounded-[20px] py-2 select-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-90',
+              'group flex flex-col items-center justify-center gap-1 py-2 select-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-90',
               moreOpen
-                ? 'bg-primary/15 dark:bg-primary/20 text-primary'
+                ? 'text-primary'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >

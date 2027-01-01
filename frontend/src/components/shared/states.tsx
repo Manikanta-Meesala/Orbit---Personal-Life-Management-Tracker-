@@ -5,11 +5,17 @@ import { cn } from '@/lib/utils'
 
 export function OrbitLogo({ className }: { className?: string }) {
   return (
-    <div className={cn('flex items-center gap-2.5 select-none', className)}>
-      <div className="neu-raised rounded-2xl p-1">
-        <img src="/icons/orbit.svg" alt="ORBIT logo" className="h-7 w-7 rounded-xl" />
+    <div className={cn('flex items-center gap-2.5 select-none shrink-0', className)}>
+      <div className="neu-raised flex h-9 w-9 shrink-0 items-center justify-center rounded-full overflow-hidden p-0.5">
+        <img
+          src="/icons/orbit.svg"
+          alt="ORBIT logo"
+          className="h-full w-full rounded-full object-cover"
+        />
       </div>
-      <span className="text-base font-bold tracking-tight text-foreground">ORBIT</span>
+      <span className="text-base font-bold tracking-tight text-foreground whitespace-nowrap">
+        ORBIT
+      </span>
     </div>
   )
 }

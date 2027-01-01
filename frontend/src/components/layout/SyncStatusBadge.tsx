@@ -3,7 +3,7 @@ import { AlertCircle, CheckCircle2, CloudUpload, WifiOff } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { flushOfflineQueue, getPendingOperations } from '@/lib/offline-queue'
 
-export function SyncStatusBadge() {
+export function SyncStatusBadge({ compact = false }: { compact?: boolean }) {
   const [online, setOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true))
   const [pendingCount, setPendingCount] = useState(0)
   const [failed, setFailed] = useState(false)
@@ -35,6 +35,17 @@ export function SyncStatusBadge() {
   }, [])
 
   if (!online) {
+    if (compact) {
+      return (
+        <span
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning"
+          title={`Offline mode${pendingCount > 0 ? ` (${pendingCount} pending)` : ''}.`}
+          aria-label="Offline"
+        >
+          <WifiOff className="h-3.5 w-3.5" />
+        </span>
+      )
+    }
     return (
       <Badge variant="warning" title="Offline mode. Pending records are safely queued in IndexedDB.">
         <WifiOff className="h-3 w-3" />
@@ -44,6 +55,17 @@ export function SyncStatusBadge() {
   }
 
   if (failed) {
+    if (compact) {
+      return (
+        <span
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-danger/15 text-danger"
+          title="Sync encountered conflicts or errors."
+          aria-label="Sync failed"
+        >
+          <AlertCircle className="h-3.5 w-3.5" />
+        </span>
+      )
+    }
     return (
       <Badge variant="danger" title="Sync encountered conflicts or errors.">
         <AlertCircle className="h-3 w-3" />
@@ -53,11 +75,34 @@ export function SyncStatusBadge() {
   }
 
   if (pendingCount > 0) {
+    if (compact) {
+      return (
+        <span
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning"
+          title={`Uploading ${pendingCount} pending offline changes.`}
+          aria-label={`Pending (${pendingCount})`}
+        >
+          <CloudUpload className="h-3.5 w-3.5" />
+        </span>
+      )
+    }
     return (
       <Badge variant="warning" title="Uploading pending offline changes.">
         <CloudUpload className="h-3 w-3" />
         Pending ({pendingCount})
       </Badge>
+    )
+  }
+
+  if (compact) {
+    return (
+      <span
+        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
+        title="Connected and synced with ORBIT server."
+        aria-label="Synced"
+      >
+        <CheckCircle2 className="h-3.5 w-3.5" />
+      </span>
     )
   }
 
